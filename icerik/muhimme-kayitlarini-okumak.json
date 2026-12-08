@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-08",
+  "title": "Mühimme defterleri nasıl okunur? Bir emrin kayıt izi",
+  "description": "Mühimme defterlerindeki emirlerin hangi sorulara cevap verdiğini ve uygulamayı araştırırken hangi ek belgelere bakılabileceğini inceleyen kaynakçalı bir makale.",
+  "topic": "Osmanlı Arşivleri",
+  "paragraphs": [
+    "Bir mühimme kaydında ilk bakılacak yer, hükmün muhatabıdır. Kadıya, sancak beyine ya da birden fazla görevliye yöneltilen bir emir, merkezî yönetimin işin takibini kimden beklediğini gösterir. Muhatap ile hakkında işlem yapılan kişinin aynı kişi olmayabileceğini görmek, kaydın taraflarını doğru ayırmak için önemlidir. TDV İslâm Ansiklopedisi’nin Mühimme Defteri ve Dîvân-ı Hümâyun maddeleri, bu kayıtları üreten idarî bağlamı açıklar.",
+    "İkinci adım, hükmün gerekçesi ile yapılması istenen işi ayırmaktır. Merkeze ulaşan bir şikâyetin özeti hükümde yer alabilir. Bu özet, şikâyetin nasıl aktarıldığını gösterir. Şikâyetteki olayın doğruluğunu araştırmak için taraflara veya olaya ilişkin bağımsız belgeler gerekir. Benzer biçimde bir görevliden soruşturma istenmesi, soruşturmanın tamamlandığını tek başına göstermez.",
+    "Bir emrin sonrasını izlemek için aynı yer adı, muhatap ve mesele daha geç tarihli kayıtlarda aranabilir. Tekrarlanan bir hüküm, konunun gündemde kaldığını gösterir. Tekrarın gerekçesini anlamak için iki metnin emir ve gerekçe kısımlarını karşılaştırmak gerekir. İlgili yerin kadı sicilleri korunmuşsa, merkezdeki emirle yerelde kayda geçen işlemi karşılaştırmak da mümkündür.",
+    "Araştırma notuna defter numarası, hüküm veya sayfa numarası ve belgedeki tarihi birlikte kaydetmek, metne yeniden dönmeyi kolaylaştırır. Okunamayan ibareleri ayrıca işaretlemek ve yer adlarının yazımını belgedeki biçimiyle saklamak, daha sonraki karşılaştırmalarda yorum ile çevriyazıyı birbirinden ayırmaya yardım eder."
+  ],
+  "sources": [
+    {"label": "TDV İslâm Ansiklopedisi, «Mühimme Defteri»", "url": "https://islamansiklopedisi.org.tr/muhimme-defteri"},
+    {"label": "TDV İslâm Ansiklopedisi, «Dîvân-ı Hümâyun»", "url": "https://islamansiklopedisi.org.tr/divan-i-humayun"}
+  ]
+}
