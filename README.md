@@ -24,3 +24,7 @@ Gelecekteki bir yayını test etmek için yeni bir çıktı diziniyle `--date YY
 Google Search Console’da `https://huseyincetin6606-hash.github.io/tarih-defteri/` adresini **URL ön eki** mülkü olarak ekleyin ve **HTML etiketi** yöntemini seçin. Etiketin `content` değerini GitHub deposundaki **Settings → Secrets and variables → Actions → Variables** bölümünde `GOOGLE_SITE_VERIFICATION` değişkenine kaydedin. **Actions → Tarih Defteri · GitHub Pages → Run workflow** ile siteyi yeniden yayımlayın. Ardından Search Console’da mülkü doğrulayın ve `sitemap.xml` dosyasını gönderin.
 
 Google, robots.txt kurallarını alan adının kökündeki `/robots.txt` dosyasından okur. Site bir GitHub Pages proje alt yolunda olduğundan bu depo `/tarih-defteri/robots.txt` dosyasını yayımlar. Google’a site haritasını bildirmek için Search Console gönderimini kullanın.
+
+## Yönetim paneli
+
+Türkçe yönetim paneli `admin/` dizininde bulunur. Giriş ve özel taslaklar ayrı bir Cloudflare Worker üzerinden çalışır. [Kurulum ve kullanım](admin/README.md).

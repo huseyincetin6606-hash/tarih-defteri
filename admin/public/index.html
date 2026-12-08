@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarih Defteri · Yönetim</title><link rel="stylesheet" href="/app.css"><script type="module" src="/app.js"></script></head>
+<body>
+<header><div class="shell masthead"><p class="brand">Tarih Defteri <small>Yönetim</small></p>
+<div class="row"><button id="theme" type="button">Temayı değiştir</button><button id="logout" type="button">Çıkış yap</button></div></div></header>
+<div class="shell layout">
+<nav aria-label="Yönetim bölümleri">
+<button type="button" data-view="calendar" aria-current="page">Yayın takvimi</button>
+<button type="button" data-view="editor">Makale editörü</button>
+<button type="button" data-view="site">Site ayarları</button>
+<button type="button" data-view="google">Google ve istatistik</button>
+<a href="https://huseyincetin6606-hash.github.io/tarih-defteri/" target="_blank" rel="noopener">Canlı site ↗</a>
+</nav>
+<main>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="calendar"><div class="row spread"><h1>Yayın takvimi</h1><button type="button" id="new" class="primary">Yeni makale</button></div>
+<p id="queue" class="notice"></p>
+<div class="panel"><h2>Makaleler</h2><ul id="articles" class="entries"></ul></div>
+<div class="panel"><h2>Özel taslaklar</h2><ul id="drafts" class="entries"></ul></div>
+<div class="panel"><h2>Yayın geçmişi ve hataları</h2><ul id="runs" class="entries"></ul></div></section>
+<section id="editor" hidden><h1>Makale editörü</h1><form id="article" class="panel">
+<div class="fields"><label>Kalıcı adres adı<input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" required placeholder="orhon-yazitlari"></label>
+<label>Yayın tarihi<input name="date" type="date"></label>
+<label>Başlık<input name="title" maxlength="180"></label>
+<label>Kategori<input name="topic" list="categories" maxlength="80"></label></div>
+<datalist id="categories"></datalist>
+<label>Özet<textarea name="description" maxlength="300" rows="2"></textarea></label>
+<label>Makale metni<textarea name="paragraphs" rows="10" placeholder="Paragrafları boş satırla ayırın. Dipnot için [1] yazın."></textarea></label>
+<label>Dipnotlar<textarea name="footnotes" rows="3" placeholder="Her satıra sırasıyla bir dipnot yazın."></textarea></label>
+<label>Akademik kaynakça<textarea name="sources" rows="4" placeholder="Her satırda kaynak adı | https://kaynak-adresi"></textarea></label>
+<div class="fields"><label>Fotoğraf<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Fotoğraf açıklaması<input name="imageAlt" maxlength="220"></label></div>
+<label class="check"><input name="clearImage" type="checkbox"> Fotoğrafı kaldır</label>
+<div class="fields"><label>SEO başlığı<input name="seoTitle" maxlength="160"></label><label>SEO açıklaması<input name="seoDescription" maxlength="300"></label></div>
+<label class="check"><input name="sitemap" type="checkbox" checked> Site haritasına dahil et</label>
+<div class="row"><button type="submit" class="primary">Yayın planını kaydet</button><button type="button" id="draft">Taslak kaydet</button>
+<button type="button" id="preview">Önizle</button><button type="button" id="remove" class="danger" hidden>Sil</button></div>
+<p class="muted">Taslaklar özeldir. Yayın planına kaydedilen metin, tarihinden önce de herkese açık GitHub deposunda görülebilir.</p>
+</form><article id="preview-body" class="panel" hidden></article></section>
+<section id="site" hidden><h1>Site ayarları</h1><form id="settings" class="panel">
+<label class="check"><input name="auto" type="checkbox"> İleri tarihli makaleleri otomatik yayımla</label>
+<p class="muted">Durdurduğunuzda o güne kadar yayımlanan makaleler erişilebilir kalır.</p>
+<label>Kategoriler<textarea name="categories" rows="3" placeholder="Her satıra bir kategori"></textarea></label>
+<div class="fields"><label>Ana sayfa başlığı<input name="headline" maxlength="90" placeholder="Tarih Defteri"></label>
+<label>Yazı tipi<select name="font"><option value="">Mevcut tasarım</option><option value="system">Sistem yazı tipi</option><option value="serif">Georgia</option><option value="sans">Arial</option></select></label></div>
+<label>Ana sayfa giriş metni<textarea name="intro" rows="2" maxlength="900"></textarea></label>
+<label>Hakkımda<textarea name="about" rows="4" maxlength="4000"></textarea></label>
+<label>Menü bağlantıları<textarea name="menu" rows="3" placeholder="Her satırda bağlantı adı | #makaleler veya HTTPS adresi"></textarea></label>
+<label class="check"><input name="customMenu" type="checkbox"> Özel menüyü kullan</label>
+<div class="fields"><label>Arka plan rengi<input name="paper" placeholder="#f6f3eb"></label>
+<label>Yazı rengi<input name="ink" placeholder="#202a28"></label><label>Üst bölüm rengi<input name="deep" placeholder="#172b28"></label>
+<label>Vurgu rengi<input name="gold" placeholder="#9a672d"></label></div>
+<div class="fields"><label>Logo<input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></label><label>Logo açıklaması<input name="logoAlt" maxlength="220"></label></div>
+<label class="check"><input name="clearLogo" type="checkbox"> Özel logoyu kaldır</label>
+<div class="fields"><label>Site SEO başlığı<input name="seoTitle" maxlength="160"></label><label>Site SEO açıklaması<input name="seoDescription" maxlength="300"></label></div>
+<button type="submit" class="primary">Site ayarlarını kaydet</button>
+</form></section>
+<section id="google" hidden><h1>Google ve istatistik</h1>
+<div class="panel"><h2>Ziyaretçi istatistikleri</h2><p id="analytics-status"></p><button id="analytics" type="button">Son 28 günü getir</button></div>
+<div class="panel"><h2>Google dizin durumu</h2><p id="index-status"></p><form id="inspect"><label>Sayfa adresi<select name="address" id="pages"></select></label><button type="submit">Google’dan sorgula</button></form></div>
+<div class="panel"><h2>SEO ve site haritası</h2><p>Makale editöründeki ayardan bir yazının site haritasına dahil edilmesini yönetebilirsiniz.</p>
+<div class="row"><a href="https://huseyincetin6606-hash.github.io/tarih-defteri/sitemap.xml" target="_blank" rel="noopener">Site haritası ↗</a>
+<a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console ↗</a></div></div>
+</section></main></div></body></html>
