@@ -134,6 +134,8 @@ def build(output, today):
     )
     section = f'<section id="makaleler"><h2>Makaleler</h2><div class="grid">{cards}</div></section>'
     output.mkdir(parents=True, exist_ok=True)
+    verification = ROOT / "google77bab6150105fbc9.html"
+    (output / verification.name).write_bytes(verification.read_bytes())
     (output / "index.html").write_text(
         template.replace("<!-- SEO -->", head).replace("<!-- ARTICLES -->", section), encoding="utf-8"
     )
