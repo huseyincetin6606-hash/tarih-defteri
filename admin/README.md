@@ -1,15 +1,14 @@
 # Tarih Defteri yönetim paneli
 
-Panelin giriş adresi, Cloudflare Workers’ın oluşturduğu `https://tarih-defteri-yonetim.<alt-alanınız>.workers.dev/` adresidir. Bu adres kurulumdan sonra çalışır. GitHub Pages genel siteyi sunar ve yönetici oturumlarını işlemez. Mevcut GitHub Pages yayın akışı aynı kalır.
+[Yönetim paneli](https://tarih-defteri.huseyincetin6606.workers.dev/) mevcut `tarih-defteri` Worker’ında çalışır. GitHub Pages genel siteyi sunar.
 
-## Ücretsiz kurulum
+## Mevcut Worker kurulumu
 
-1. Cloudflare hesabınızın **Workers & Pages** bölümünde bu GitHub deposunu kullanarak bir Worker oluşturun. Worker adı `tarih-defteri-yonetim`, üretim dalı `main`, kök dizin `admin` ve dağıtım komutu `npx wrangler deploy` olsun. KV bölümünde bir ad alanı oluşturun ve Worker’a `DRAFTS` adıyla bağlayın. Taslaklar bu alanda saklanır.
-2. GitHub’da **Settings → Developer settings → GitHub Apps → New GitHub App** ekranından bir özel GitHub App oluşturun. **Homepage URL** alanında Worker adresini, **Callback URL** alanında Worker adresinin sonuna `/auth/callback` eklenmiş adresi kullanın. Webhook’u kapatın, sona eren kullanıcı belirteçlerini etkin tutun ve kurulum alanını **Only on this account** seçin. Depo izinleri **Contents: Read and write**, **Actions: Read-only** ve varsayılan **Metadata: Read-only** olmalı. Uygulamayı yalnızca `tarih-defteri` deposuna kurun.
-3. Cloudflare Worker’da **Settings → Variables and Secrets** bölümünden `APP_ORIGIN` değerine Worker’ın HTTPS adresini son eğik çizgi olmadan ekleyin. `GITHUB_CLIENT_ID` değerini GitHub App ekranından alın. `GITHUB_CLIENT_SECRET` ve `SESSION_KEY` değerlerini **Secret** olarak ekleyin. Oturum anahtarı için 32 rastgele baytın Base64 biçimi gerekir. Güvenilir bir bilgisayarda `openssl rand -base64 32` ile oluşturulabilir. Bunları GitHub dosyalarına veya sohbete yazmayın.
-4. Worker adresini açıp **GitHub ile giriş yap** düğmesini kullanın. Panel, GitHub kullanıcı numarası 362760088 olan hesap için açılır. İlk girişte GitHub uygulamasını yetkilendirmeyi ister.
+1. Cloudflare **Workers & Pages → tarih-defteri → Settings** bölümünde mevcut `DRAFTS` KV bağını ve `SESSION_KEY` sırrını kontrol edin. KV adı altında mevcut taslak ad alanı varsa onu bağlayın. Ad alanı yoksa ücretsiz bir KV ad alanı oluşturun ve `DRAFTS` adıyla bağlayın. Oturum sırrı eksikse `openssl rand -base64 32` ile 32 rastgele baytlık bir anahtar üretip **Secret** olarak kaydedin. Anahtarı değiştirmek mevcut oturumları sonlandırır.
+2. GitHub **Settings → Developer settings → GitHub Apps** bölümünde mevcut özel uygulamanın **Client ID** değerini Worker’daki `GITHUB_CLIENT_ID` ile karşılaştırın. Callback adresi `https://tarih-defteri.huseyincetin6606.workers.dev/auth/callback` olmalı. `GITHUB_CLIENT_SECRET` Cloudflare’da **Secret** olmalı. Uygulama yalnızca `tarih-defteri` deposuna kurulmalı ve **Contents: Read and write**, **Actions: Read-only**, **Metadata: Read-only** izinlerine sahip olmalı. Sırları GitHub dosyalarına veya sohbete yazmayın.
+3. GitHub ile giriş yapın. Panel yalnızca GitHub kullanıcı numarası 362760088 olan hesabı kabul eder. İlk girişte GitHub uygulamayı yetkilendirmenizi isteyebilir.
 
-KV bağını ilk dağıtımda eklemek için `admin/wrangler.toml` dosyasına `[[kv_namespaces]]` altında `binding = "DRAFTS"` ve `id = "<KV kimliği>"` eklenebilir. Kimlik sır değildir. Cloudflare kontrol panelinden yönetilen bağlar için her dağıtımdan sonra Worker ayarlarında bağın bulunduğunu kontrol edin. KV alanı ve Cloudflare hesabı bu depoda oluşturulmaz.
+Worker dağıtım ayarları `admin/wrangler.toml` dosyasındadır. Üretim dalı `main`, kök dizin `admin` ve dağıtım komutu `npx wrangler deploy` olmalıdır. `APP_ORIGIN` mevcut HTTPS adresine ayarlanmıştır. Wrangler üzerinden dağıtım yapıyorsanız mevcut KV ad alanının kimliğini `[[kv_namespaces]]` altında `binding = "DRAFTS"` ve `id = "<mevcut KV kimliği>"` ile tanımlayın. Dağıtımdan sonra Worker’da aynı ad alanının bağlı olduğunu doğrulayın.
 
 ## Günlük kullanım
 
