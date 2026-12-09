@@ -11,5 +11,10 @@ binding = "ASSETS"
 run_worker_first = true
 
 [vars]
+APP_ORIGIN = "https://tarih-defteri.huseyincetin6606.workers.dev"
 OWNER_ID = "362760088"
 REPOSITORY = "huseyincetin6606-hash/tarih-defteri"
+
+[[kv_namespaces]]
+binding = "DRAFTS"
+id = "4a4a6a8d39d3492ba7ce753910ad2305"

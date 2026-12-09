@@ -48,11 +48,12 @@ test('OAuth durum denetimi, hesap kısıtı, ve oturum koruması', async mock =>
   });
   assert.equal((await worker.fetch(callback('wrong-state'), env)).status, 403);
   let account = 5;
+  let tokenResponse = () => Response.json({ access_token: 'mock-oauth-token', expires_in: 3600 });
   mock.mock.method(globalThis, 'fetch', async (url, options) => {
     if (url === 'https://github.com/login/oauth/access_token') {
       assert.equal(options.body.get('code'), 'demo');
       assert.ok(options.body.get('code_verifier'));
-      return Response.json({ access_token: 'mock-oauth-token', expires_in: 3600 });
+      return tokenResponse();
     }
     if (url === 'https://api.github.com/user') return Response.json({ id: account });
     if (url === 'https://api.github.com/repos/owner/site/git/ref/heads/main') {
@@ -61,6 +62,13 @@ test('OAuth durum denetimi, hesap kısıtı, ve oturum koruması', async mock =>
     throw new Error('Unexpected request');
   });
   const state = target.searchParams.get('state');
+  const successfulTokenResponse = tokenResponse;
+  tokenResponse = () => new Response('<html>upstream gateway details</html>', { status: 502 });
+  const unavailable = await worker.fetch(callback(state), env);
+  assert.equal(unavailable.status, 502);
+  assert.match(unavailable.headers.get('content-type'), /text\/html/);
+  assert.doesNotMatch(await unavailable.text(), /upstream gateway details/);
+  tokenResponse = successfulTokenResponse;
   assert.equal((await worker.fetch(callback(state), env)).status, 403);
   account = Number(env.OWNER_ID);
   const accepted = await worker.fetch(callback(state), env);
@@ -93,4 +101,84 @@ test('Makale, site ayarları ve zararlı dosya tipleri doğrulanır', () => {
   assert.throws(() => validateSettings({ menu: [{ label: 'X', url: 'javascript:alert(1)' }] }));
   assert.throws(() => validateSettings({ colors: { ink: '#123456;display:none' } }));
   assert.equal(validateSettings({ auto: false }).auto, false);
+});
+
+test('Yetkili hesap görselli taslak ve makale ekleyebilir, düzenleyebilir ve silebilir', async mock => {
+  const drafts = new Map();
+  const articles = new Map();
+  let revision = 0;
+  const deployment = { ...env, DRAFTS: {
+    async get(key) { return drafts.get(key)?.value; },
+    async put(key, value, { metadata }) { drafts.set(key, { value: JSON.parse(value), metadata }); },
+    async delete(key) { drafts.delete(key); },
+    async list() {
+      return { keys: Array.from(drafts, ([name, { metadata }]) => ({ name, metadata })) };
+    },
+  } };
+  mock.mock.method(globalThis, 'fetch', async (address, options) => {
+    const url = new URL(address);
+    if (url.hostname === 'github.com') return Response.json({ access_token: 'test-token' });
+    assert.equal(options.headers.Authorization, 'Bearer test-token');
+    if (url.pathname === '/user') return Response.json({ id: Number(env.OWNER_ID) });
+    const path = url.pathname.replace(/^\/repos\/owner\/site/, '');
+    if (path === '/git/ref/heads/main') return Response.json({ object: { sha: String(revision) } });
+    if (path === '/contents/icerik') {
+      return Response.json(Array.from(articles.keys(), path => ({
+        path, name: path.split('/').at(-1), type: 'file',
+      })));
+    }
+    if (path.startsWith('/contents/icerik/')) {
+      const value = articles.get(path.slice('/contents/'.length));
+      if (value) return Response.json({ content: Buffer.from(JSON.stringify(value)).toString('base64') });
+    }
+    if (path === '/actions/workflows/pages.yml/runs') return Response.json({ workflow_runs: [] });
+    if (path === '/graphql') {
+      const { query, variables } = JSON.parse(options.body);
+      if (query.startsWith('query')) {
+        return Response.json({ data: { repository: Object.fromEntries(Array.from(articles.values(),
+          (value, i) => ['file' + i, { text: JSON.stringify(value) }])) } });
+      }
+      const { branch, expectedHeadOid, fileChanges } = variables.input;
+      assert.deepEqual(branch, { repositoryNameWithOwner: env.REPOSITORY, branchName: 'main' });
+      assert.equal(expectedHeadOid, String(revision));
+      for (const { path, contents } of fileChanges.additions || []) {
+        articles.set(path, JSON.parse(Buffer.from(contents, 'base64').toString('utf8')));
+      }
+      for (const { path } of fileChanges.deletions || []) articles.delete(path);
+      return Response.json({ data: { createCommitOnBranch: { commit: { oid: String(++revision) } } } });
+    }
+    return new Response(null, { status: 404 });
+  });
+
+  const login = await worker.fetch(request('/auth/login'), deployment);
+  const state = new URL(login.headers.get('location')).searchParams.get('state');
+  const callback = await worker.fetch(request('/auth/callback?code=test&state=' + state, {
+    headers: { Cookie: login.headers.getSetCookie()[0].split(';')[0] },
+  }), deployment);
+  assert.equal(callback.status, 303);
+  const headers = { Cookie: callback.headers.getSetCookie()[1].split(';')[0],
+    Origin: origin, 'Content-Type': 'application/json' };
+  const api = (path, method = 'GET', body) => worker.fetch(request('/api/' + path, {
+    headers, method, body: body === undefined ? undefined : JSON.stringify(body),
+  }), deployment);
+
+  const value = { title: 'Arşiv Makalesi', description: 'Makale özeti', topic: 'Tarih', date: '2026-12-31',
+    paragraphs: ['İlk paragraf.', 'İkinci paragraf.', 'Üçüncü paragraf.'],
+    sources: [{ label: 'Kaynak A', url: 'https://example.com/a' },
+      { label: 'Kaynak B', url: 'https://example.com/b' }],
+    image: { alt: 'Deneme fotoğrafı', data: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jz4sAAAAASUVORK5CYII=' } };
+  assert.equal((await api('drafts/deneme', 'PUT', { value })).status, 200);
+  assert.deepEqual((await (await api('drafts/deneme')).json()).image, value.image);
+  const updated = { ...value, title: 'Düzenlenmiş Arşiv Makalesi' };
+  assert.equal((await api('drafts/deneme', 'PUT', { value: updated })).status, 200);
+  assert.equal((await (await api('dashboard')).json()).drafts[0].title, updated.title);
+  assert.equal(articles.size, 0);
+  assert.equal((await api('articles/deneme', 'PUT', { value: updated, revision: '0' })).status, 200);
+  assert.equal((await api('articles/kopya', 'PUT', { value: updated, revision: '1' })).status, 409);
+  assert.equal((await api('articles/deneme', 'PUT', { value, revision: '1' })).status, 200);
+  assert.equal((await (await api('articles/deneme')).json()).title, value.title);
+  assert.equal((await api('articles/deneme', 'DELETE', { revision: '2' })).status, 200);
+  assert.equal((await api('articles/deneme')).status, 404);
+  assert.equal((await api('drafts/deneme', 'DELETE', {})).status, 200);
+  assert.equal((await api('drafts/deneme')).status, 404);
 });
