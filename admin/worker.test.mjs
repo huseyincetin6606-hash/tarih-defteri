@@ -48,11 +48,12 @@ test('OAuth durum denetimi, hesap kısıtı, ve oturum koruması', async mock =>
   });
   assert.equal((await worker.fetch(callback('wrong-state'), env)).status, 403);
   let account = 5;
+  let tokenResponse = () => Response.json({ access_token: 'mock-oauth-token', expires_in: 3600 });
   mock.mock.method(globalThis, 'fetch', async (url, options) => {
     if (url === 'https://github.com/login/oauth/access_token') {
       assert.equal(options.body.get('code'), 'demo');
       assert.ok(options.body.get('code_verifier'));
-      return Response.json({ access_token: 'mock-oauth-token', expires_in: 3600 });
+      return tokenResponse();
     }
     if (url === 'https://api.github.com/user') return Response.json({ id: account });
     if (url === 'https://api.github.com/repos/owner/site/git/ref/heads/main') {
@@ -61,6 +62,13 @@ test('OAuth durum denetimi, hesap kısıtı, ve oturum koruması', async mock =>
     throw new Error('Unexpected request');
   });
   const state = target.searchParams.get('state');
+  const successfulTokenResponse = tokenResponse;
+  tokenResponse = () => new Response('<html>upstream gateway details</html>', { status: 502 });
+  const unavailable = await worker.fetch(callback(state), env);
+  assert.equal(unavailable.status, 502);
+  assert.match(unavailable.headers.get('content-type'), /text\/html/);
+  assert.doesNotMatch(await unavailable.text(), /upstream gateway details/);
+  tokenResponse = successfulTokenResponse;
   assert.equal((await worker.fetch(callback(state), env)).status, 403);
   account = Number(env.OWNER_ID);
   const accepted = await worker.fetch(callback(state), env);
