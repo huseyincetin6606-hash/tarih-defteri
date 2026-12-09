@@ -204,15 +204,38 @@ async function handle(request, env) {
     if (!proof || proof.state !== url.searchParams.get('state') || !url.searchParams.get('code')) {
       return login('Giriş isteği geçersiz veya süresi doldu.', 403);
     }
-    const response = await fetch('https://github.com/login/oauth/access_token', {
-      method: 'POST', headers: { Accept: 'application/json' }, redirect: 'error',
-      body: new URLSearchParams({ client_id: env.GITHUB_CLIENT_ID,
-        client_secret: env.GITHUB_CLIENT_SECRET, redirect_uri: env.APP_ORIGIN + '/auth/callback',
-        code: url.searchParams.get('code'), code_verifier: proof.verifier }),
-    });
-    const { access_token: token, expires_in: expiresIn } = await response.json();
-    if (!response.ok || !token) return login('GitHub oturumu açılamadı.', 403);
-    const user = await github('/user', token);
+    let response;
+    try {
+      response = await fetch('https://github.com/login/oauth/access_token', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'User-Agent': 'Tarih-Defteri-Yonetim' },
+        redirect: 'error',
+        body: new URLSearchParams({ client_id: env.GITHUB_CLIENT_ID,
+          client_secret: env.GITHUB_CLIENT_SECRET, redirect_uri: env.APP_ORIGIN + '/auth/callback',
+          code: url.searchParams.get('code'), code_verifier: proof.verifier }),
+      });
+    } catch {
+      return login('GitHub oturum hizmetine ulaşılamadı. Tekrar giriş yapmayı deneyin.', 502);
+    }
+
+    let authorization;
+    try {
+      authorization = await response.json();
+    } catch {
+      return login('GitHub oturum hizmeti beklenmeyen bir yanıt verdi.', 502);
+    }
+    const { access_token: token, expires_in: expiresIn, error } = authorization ?? {};
+    if (error === 'incorrect_client_credentials') {
+      return login('GitHub uygulama kimliği veya gizli anahtarı geçersiz.', 502);
+    }
+    if (!response.ok || !token) return login('GitHub oturumu açılamadı. Tekrar giriş yapmayı deneyin.', 403);
+
+    let user;
+    try {
+      user = await github('/user', token);
+    } catch {
+      return login('GitHub kullanıcı kimliği doğrulanamadı. Tekrar giriş yapmayı deneyin.', 502);
+    }
     if (String(user?.id) !== env.OWNER_ID) return login('Bu hesabın yönetim erişimi yok.', 403);
     const lifetime = Math.min(3600, Number(expiresIn) || 3600);
     const session = await seal({ token, id: String(user.id), expires: Date.now() + lifetime * 1000 }, env);
