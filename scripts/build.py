@@ -16,7 +16,7 @@ BASE = "https://huseyincetin6606-hash.github.io/tarih-defteri/"
 AUTHOR = {"@type": "Person", "@id": BASE + "#hakkinda", "name": "Hüseyin Çetin",
           "url": BASE + "#hakkinda"}
 SITE = {"@type": "WebSite", "@id": BASE + "#website", "url": BASE,
-        "name": "Tarih Defteri", "inLanguage": "tr", "publisher": AUTHOR}
+        "name": "Tarih Defteri", "inLanguage": "tr"}
 
 
 def metadata(title, description, url, kind, schema):
@@ -168,7 +168,7 @@ def site_settings():
 def customize_home(template, settings, logo):
     for field, original in {
         "headline": "<h1>Tarih Defteri</h1>",
-        "intro": "<p>Hüseyin Çetin’in Türk tarihi, Osmanlı arşivleri ve tarihî kaynaklar üzerine kişisel akademik sitesi.</p>",
+        "intro": "<p>Türk tarihi, Osmanlı arşivleri ve tarihî kaynaklar üzerine makaleler ve araştırma notları.</p>",
     }.items():
         if settings.get(field):
             tag = "h1" if field == "headline" else "p"
@@ -205,9 +205,9 @@ def build(output, today):
     template = customize_home(template, settings, logo)
     styles = re.search(r"<style>.*?</style>", template, re.S).group()
     head = metadata(
-        settings.get("seoTitle") or "Tarih Defteri | Hüseyin Çetin · Türk Tarihi ve Osmanlı Arşivleri",
-        settings.get("seoDescription") or "Hüseyin Çetin’in kişisel akademik tarih sitesi. Türk tarihi, Osmanlı arşivleri ve tarihî kaynaklar üzerine kaynakçalı makaleler ve araştırma notları.",
-        BASE, "website", {"@graph": [SITE, AUTHOR]},
+        settings.get("seoTitle") or "Tarih Defteri | Türk Tarihi ve Osmanlı Arşivleri",
+        settings.get("seoDescription") or "Türk tarihi, Osmanlı arşivleri ve tarihî kaynaklar üzerine kaynakçalı makaleler ve araştırma notları.",
+        BASE, "website", SITE,
     )
     token = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
     if token:
