@@ -364,6 +364,7 @@ export default { async fetch(request, env) {
   try {
     return await handle(request, env);
   } catch (error) {
+    console.error('HATA-DETAY', error && error.stack ? error.stack : String(error));
     return json({ error: error.status ? error.message : 'İşlem tamamlanamadı. Yapılandırmayı kontrol edin.' }, error.status || 500);
   }
 } };
